@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### .EVN ###
+.env
+
+### Agents ###
+Agents/

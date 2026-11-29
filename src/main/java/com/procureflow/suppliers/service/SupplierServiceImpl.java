@@ -14,7 +14,7 @@ import com.procureflow.suppliers.entity.Supplier;
 import com.procureflow.suppliers.repository.SupplierRepository;
 
 @Service
-public class SupplierServiceImpl {
+public class SupplierServiceImpl implements SupplierService {
 
 
   // IMPORTAMOS SU REPOSITORY

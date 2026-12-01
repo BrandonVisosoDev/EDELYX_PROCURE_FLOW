@@ -19,8 +19,11 @@ import com.procureflow.suppliers.dto.SupplierRequest;
 import com.procureflow.suppliers.dto.SupplierResponse;
 import com.procureflow.suppliers.service.SupplierService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(name = "Proveedores", description = "Operaciones CRUD sobre proveedores")
 @RestController
 
 @RequestMapping("api/suppliers")
@@ -29,28 +32,28 @@ public class SupplierController {
 
   private final SupplierService supplierService;
 
-  public SupplierController(SupplierService supplierService){
-  this.supplierService = supplierService;
-}
+  public SupplierController(SupplierService supplierService) {
+    this.supplierService = supplierService;
+  }
 
-// 201 CREADO
+  // 201 CREADO
+  @Operation(summary = "Crear un proveedor", description = "Registra un nuevo proveedor con status ACTIVE")
+  @PostMapping
+  public ResponseEntity<SupplierResponse> create(@Valid @RequestBody SupplierRequest request) {
 
-@PostMapping
-public ResponseEntity<SupplierResponse> create (@Valid @RequestBody SupplierRequest request){
+    SupplierResponse response = supplierService.create(request);
 
-  SupplierResponse response = supplierService.create(request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(response);
 
-  return ResponseEntity.status(HttpStatus.CREATED).body(response);
+  }
 
-}
+  // 200 OK
+  @Operation(summary = "Obtener todos los proveedores", description = "Retorna una lista de proveedores con status ACTIVE")
+  @GetMapping
+  public ResponseEntity<Page<SupplierResponse>> findAll(
 
-// 200 OK
-
-@GetMapping
-public ResponseEntity<Page<SupplierResponse>> findAll(
-
-  @RequestParam(defaultValue = "0") int page,
-  @RequestParam (defaultValue = "10") int size) {
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "10") int size) {
 
     Pageable pageable = PageRequest.of(page, size);
 
@@ -58,51 +61,42 @@ public ResponseEntity<Page<SupplierResponse>> findAll(
 
     return ResponseEntity.ok(response);
 
-
-
   }
 
   // 200 OK
-
+  @Operation(summary = "Obtener un proveedor por ID", description = "Retorna un proveedor específico por su ID")
   @GetMapping("/{id}")
-  public ResponseEntity<SupplierResponse> findById(@PathVariable Long id){
+  public ResponseEntity<SupplierResponse> findById(@PathVariable Long id) {
 
     SupplierResponse response = supplierService.findById(id);
 
     return ResponseEntity.ok(response);
 
-
   }
 
   // 200 OK
-
+  @Operation(summary = "Actualizar un proveedor", description = "Actualiza la información de un proveedor existente")
   @PutMapping("/{id}")
   public ResponseEntity<SupplierResponse> update(
 
-    @PathVariable  Long id,
-    @Valid @RequestBody  SupplierRequest request) {
+      @PathVariable Long id,
+      @Valid @RequestBody SupplierRequest request) {
 
-      SupplierResponse response = supplierService.update(id, request);
+    SupplierResponse response = supplierService.update(id, request);
 
-      return ResponseEntity.ok(response);
+    return ResponseEntity.ok(response);
 
+  }
 
-    }
-
-    // 204 NO CONTENT
-
+  // 204 NO CONTENT
+  @Operation(summary = "Desactivar un proveedor", description = "Desactiva un proveedor existente")
   @DeleteMapping("/{id}")
-  public ResponseEntity<Void> deactivate(@PathVariable Long id){
+  public ResponseEntity<Void> deactivate(@PathVariable Long id) {
 
     supplierService.deactivate(id);
 
     return ResponseEntity.noContent().build();
 
-
   }
-
-
-
-
 
 }

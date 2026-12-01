@@ -85,9 +85,7 @@ public class SupplierServiceImpl implements SupplierService {
 
   public SupplierResponse findById(Long id) {
 
-    Supplier supplier = supplierRepository.findById(id)
-        .orElseThrow(() -> new SupplierNotFoundException(id));
-
+    Supplier supplier = findSupplierOrThrow(id);
     return toResponse(supplier);
 
   }
@@ -97,8 +95,7 @@ public class SupplierServiceImpl implements SupplierService {
   @Override
   public SupplierResponse update(Long id, SupplierRequest request) {
 
-    Supplier supplier = supplierRepository.findById(id)
-        .orElseThrow(() -> new SupplierNotFoundException(id));
+    Supplier supplier = findSupplierOrThrow(id);
 
     supplier.setName(request.name());
     supplier.setTaxId(request.taxId());
@@ -127,11 +124,17 @@ public class SupplierServiceImpl implements SupplierService {
         supplier.getUpdatedAt());
   }
 
+  // BUSQUEDA POR ID GENERAL
+
+  private Supplier findSupplierOrThrow(Long id) {
+    return supplierRepository.findById(id)
+        .orElseThrow(() -> new SupplierNotFoundException(id));
+  }
+
   @Override
   public void deactivate(Long id) {
 
-    Supplier supplier = supplierRepository.findById(id)
-        .orElseThrow(() -> new SupplierNotFoundException(id));
+    Supplier supplier = findSupplierOrThrow(id);
 
     supplier.setStatus(SupplierStatus.INACTIVE);
     supplier.setUpdatedAt(LocalDateTime.now(MEXICO_ZONE));

@@ -97,6 +97,11 @@ public class SupplierServiceImpl implements SupplierService {
 
     Supplier supplier = findSupplierOrThrow(id);
 
+    if (!supplier.getTaxId().equals(request.taxId())
+        && supplierRepository.existsByTaxId(request.taxId())) {
+      throw new DuplicateTaxIdException(request.taxId());
+    }
+
     supplier.setName(request.name());
     supplier.setTaxId(request.taxId());
     supplier.setEmail(request.email());

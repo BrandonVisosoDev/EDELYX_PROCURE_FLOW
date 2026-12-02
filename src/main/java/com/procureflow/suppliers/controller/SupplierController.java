@@ -48,7 +48,7 @@ public class SupplierController {
   }
 
   // 200 OK
-  @Operation(summary = "Obtener todos los proveedores", description = "Retorna una lista de proveedores con status ACTIVE")
+  @Operation(summary = "Obtener todos los proveedores", description = "Retorna una página de proveedores registrados")
   @GetMapping
   public ResponseEntity<Page<SupplierResponse>> findAll(
 

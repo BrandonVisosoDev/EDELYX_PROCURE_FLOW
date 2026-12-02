@@ -1,6 +1,7 @@
 package com.procureflow.suppliers.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +21,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import com.procureflow.shared.exception.DuplicateTaxIdException;
 import com.procureflow.shared.exception.SupplierNotFoundException;
@@ -138,7 +144,51 @@ class SupplierServiceImplTest {
     SupplierResponse response = supplierService.update(1L, updateRequest);
 
     assertNotNull(response);
+    assertEquals("Proveedora Industrial del Sur", response.name());
     verify(supplierRepository, times(1)).findById(1L);
+    verify(supplierRepository, times(1)).save(any(Supplier.class));
+
+  }
+
+  @Test
+  @DisplayName("Actualizar un proveedor con Tax ID existente en otro proveedor debería lanzar DuplicateTaxIdException")
+  void testUpdateProveedorWithDuplicateTaxId() {
+
+    SupplierRequest updateRequest = new SupplierRequest(
+        "Proveedora Industrial del Sur",
+        "OTRO010101BBB",
+        "contacto@proveedoraindustrial.com",
+        "7771234567",
+        30);
+
+    when(supplierRepository.findById(1L)).thenReturn(Optional.of(supplier));
+    when(supplierRepository.existsByTaxId("OTRO010101BBB")).thenReturn(true);
+
+    DuplicateTaxIdException ex = assertThrows(DuplicateTaxIdException.class, () -> {
+      supplierService.update(1L, updateRequest);
+    });
+
+    assertTrue(ex.getMessage().contains("Ya existe un proveedor con ese taxId: OTRO010101BBB"));
+    verify(supplierRepository, never()).save(any(Supplier.class));
+
+  }
+
+  @Test
+  @DisplayName("Listar proveedores paginados debería devolver Page de SupplierResponse")
+  void testFindAllProveedores() {
+
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<Supplier> page = new PageImpl<>(List.of(supplier), pageable, 1);
+
+    when(supplierRepository.findAll(pageable)).thenReturn(page);
+
+    Page<SupplierResponse> response = supplierService.findAll(pageable);
+
+    assertNotNull(response);
+    assertEquals(1, response.getTotalElements());
+    assertEquals(1, response.getContent().size());
+    assertEquals("Proveedora Industrial del Centro", response.getContent().get(0).name());
+    verify(supplierRepository, times(1)).findAll(pageable);
 
   }
 

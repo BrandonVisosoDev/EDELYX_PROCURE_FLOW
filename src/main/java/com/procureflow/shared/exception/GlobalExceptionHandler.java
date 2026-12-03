@@ -8,6 +8,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.procureflow.identity.exception.InvalidRefreshTokenException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -24,10 +26,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
 
-    String errors = ex.getBindingResult().getFieldErrors().stream()
-          .map(error -> error.getField() + ": " + error.getDefaultMessage())
-          .collect(Collectors.joining(", "));
+        String errors = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining(", "));
 
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, errors);
-}
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ProblemDetail handleInvalidRefreshToken(InvalidRefreshTokenException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+        problem.setTitle("Invalid refresh token");
+        return problem;
+    }
+
 }

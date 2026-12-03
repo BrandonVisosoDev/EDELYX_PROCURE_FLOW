@@ -8,19 +8,18 @@ import java.time.ZoneId;
 import java.util.HexFormat;
 import java.util.UUID;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.procureflow.identity.dto.LoginRequest;
 import com.procureflow.identity.dto.TokenResponse;
 import com.procureflow.identity.entity.RefreshToken;
 import com.procureflow.identity.entity.User;
+import com.procureflow.identity.exception.InvalidRefreshTokenException;
 import com.procureflow.identity.repository.RefreshTokenRepository;
 import com.procureflow.identity.repository.UserRepository;
 
@@ -54,11 +53,11 @@ public class AuthService {
   @Transactional
   public TokenResponse refresh(String refreshTokenValue) {
     RefreshToken stored = refreshTokenRepository.findByTokenHash(hashToken(refreshTokenValue))
-        .orElseThrow(this::invalidRefreshToken);
+        .orElseThrow(() -> new InvalidRefreshTokenException("Invalid or expired refresh token"));
 
     if (Boolean.TRUE.equals(stored.getRevoked())
         || !stored.getExpiresAt().isAfter(LocalDateTime.now(BUSINESS_ZONE))) {
-      throw invalidRefreshToken();
+      throw new InvalidRefreshTokenException("Invalid or expired refresh token");
     }
 
     User user = stored.getUser();
@@ -101,7 +100,4 @@ public class AuthService {
     }
   }
 
-  private ResponseStatusException invalidRefreshToken() {
-    return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token");
-  }
 }

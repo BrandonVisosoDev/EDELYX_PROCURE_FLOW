@@ -1,0 +1,83 @@
+<main class="fondo-login">
+  <section class="contenedor-login" aria-labelledby="titulo-login">
+    <div class="tarjeta-login">
+      <div class="contenido-login">
+        <header class="marca-login">
+          <h1 class="titulo-login" id="titulo-login">
+            Procure<span class="marca-acento">Flow</span>
+          </h1>
+          <p class="subtitulo-login">Plataforma de compras y aprobaciones</p>
+        </header>
+
+        <form class="formulario-login" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="grupo-campo">
+            <label class="etiqueta" for="email">Correo electrónico</label>
+            <input
+              class="campo"
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              [attr.aria-invalid]="emailControl.invalid && (emailControl.touched || submitted)"
+              [attr.aria-describedby]="emailControl.invalid && (emailControl.touched || submitted) ? 'email-error' : null"
+            />
+            @if (emailControl.invalid && (emailControl.touched || submitted)) {
+              @if (emailControl.hasError('required')) {
+                <p class="mensaje-error" id="email-error">Ingresa tu correo electrónico.</p>
+              } @else if (emailControl.hasError('email')) {
+                <p class="mensaje-error" id="email-error">Ingresa un correo electrónico válido.</p>
+              }
+            }
+          </div>
+
+          <div class="grupo-campo">
+            <label class="etiqueta" for="password">Contraseña</label>
+            <div class="campo-password-contenedor">
+              <input
+                class="campo campo-password"
+                id="password"
+                [type]="isPasswordVisible ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                [attr.aria-invalid]="passwordControl.invalid && (passwordControl.touched || submitted)"
+                [attr.aria-describedby]="passwordControl.invalid && (passwordControl.touched || submitted) ? 'password-error' : null"
+              />
+              <button
+                class="boton-mostrar"
+                type="button"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              >
+                {{ isPasswordVisible ? 'Ocultar' : 'Mostrar' }}
+              </button>
+            </div>
+            @if (passwordControl.invalid && (passwordControl.touched || submitted)) {
+              @if (passwordControl.hasError('required')) {
+                <p class="mensaje-error" id="password-error">Ingresa tu contraseña.</p>
+              } @else if (passwordControl.hasError('minlength')) {
+                <p class="mensaje-error" id="password-error">
+                  La contraseña debe tener al menos 6 caracteres.
+                </p>
+              }
+            }
+          </div>
+
+          <div class="acciones-login">
+            <button class="enlace" type="button">¿Olvidaste tu contraseña?</button>
+          </div>
+
+          <button class="boton-primario" type="submit" [disabled]="isLoading">
+            @if (isLoading) {
+              <span class="indicador-carga" aria-hidden="true"></span>
+              <span>Iniciando sesión...</span>
+            } @else {
+              <span>Iniciar sesión</span>
+            }
+          </button>
+        </form>
+
+        <footer class="pie-login">© 2026 ProcureFlow</footer>
+      </div>
+    </div>
+  </section>
+</main>

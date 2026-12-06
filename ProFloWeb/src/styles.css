@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@plugin "daisyui" {
+  themes: false;
+}
+@import './styles/theme.css';
+@import './styles/base.css';
+@import './styles/components.css';
+@import './styles/login.css';

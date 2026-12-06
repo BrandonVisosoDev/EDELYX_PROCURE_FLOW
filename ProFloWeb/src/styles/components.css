@@ -1,0 +1,35 @@
+@layer components {
+  .boton-primario {
+    @apply btn btn-primary w-full font-semibold tracking-wide transition-all duration-200;
+  }
+
+  .boton-primario:hover {
+    box-shadow: 0 0 20px rgb(0 255 255 / 0.35);
+  }
+
+  .campo {
+    @apply input w-full border-base-300 bg-base-200 text-base-content;
+  }
+
+  .campo:focus {
+    @apply border-primary outline-none;
+    box-shadow: 0 0 0 3px rgb(0 255 255 / 0.18);
+  }
+
+  .etiqueta {
+    @apply mb-2 block text-sm font-medium;
+    color: rgb(244 244 245 / 0.7);
+  }
+
+  .enlace {
+    @apply link text-sm text-secondary;
+  }
+
+  .mensaje-error {
+    @apply mt-1 text-sm text-error;
+  }
+
+  .indicador-carga {
+    @apply loading loading-spinner loading-sm;
+  }
+}

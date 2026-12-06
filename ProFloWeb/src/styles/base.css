@@ -1,0 +1,10 @@
+@layer base {
+  body {
+    @apply min-h-screen bg-base-100 text-base-content antialiased;
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+  }
+}

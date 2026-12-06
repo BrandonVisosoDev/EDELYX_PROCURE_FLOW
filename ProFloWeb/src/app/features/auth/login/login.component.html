@@ -62,6 +62,13 @@
             }
           </div>
 
+          @if (errorMessage) {
+            <p class="mensaje-error" role="alert">{{ errorMessage }}</p>
+          }
+          @if (successMessage) {
+            <p class="mensaje-exito" role="status">{{ successMessage }}</p>
+          }
+
           <div class="acciones-login">
             <button class="enlace" type="button">¿Olvidaste tu contraseña?</button>
           </div>

@@ -2,6 +2,7 @@
   body {
     @apply min-h-screen bg-base-100 text-base-content antialiased;
     font-family:
+      'Plus Jakarta Sans',
       system-ui,
       -apple-system,
       'Segoe UI',

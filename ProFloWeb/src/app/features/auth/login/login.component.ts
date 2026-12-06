@@ -1,5 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../../core/services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -8,8 +11,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
   templateUrl: './login.component.html',
 })
 export class LoginComponent {
+  private readonly router = inject(Router);
   private readonly formBuilder = inject(FormBuilder);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly authService = inject(AuthService);
 
   readonly loginForm = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -19,6 +24,8 @@ export class LoginComponent {
   submitted = false;
   isLoading = false;
   isPasswordVisible = false;
+  errorMessage = '';
+  successMessage = '';
 
   get emailControl() {
     return this.loginForm.controls.email;
@@ -40,11 +47,31 @@ export class LoginComponent {
       return;
     }
 
+    this.errorMessage = '';
+    this.successMessage = '';
     this.isLoading = true;
-    // TODO: conectar con el backend
-    window.setTimeout(() => {
-      this.isLoading = false;
-      this.changeDetector.markForCheck();
-    }, 1200);
+
+    this.authService.login(this.loginForm.getRawValue()).subscribe({
+      next: () => {
+        this.isLoading = false;
+        void this.router.navigate(['/suppliers']);
+        this.changeDetector.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.errorMessage = this.resolveErrorMessage(error.status);
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  private resolveErrorMessage(status: number): string {
+    if (status === 401) {
+      return 'Correo o contraseña incorrectos.';
+    }
+    if (status === 0) {
+      return 'No fue posible conectar con el servidor. Inténtalo nuevamente.';
+    }
+    return 'Ocurrió un error al iniciar sesión. Inténtalo nuevamente.';
   }
 }

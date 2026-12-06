@@ -29,6 +29,10 @@
     @apply mt-1 text-sm text-error;
   }
 
+  .mensaje-exito {
+    @apply mt-1 text-sm text-success;
+  }
+
   .indicador-carga {
     @apply loading loading-spinner loading-sm;
   }

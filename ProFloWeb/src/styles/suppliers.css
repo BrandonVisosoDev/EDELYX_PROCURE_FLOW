@@ -1,0 +1,141 @@
+@layer components {
+  .pagina-proveedores {
+    @apply mx-auto max-w-5xl p-6;
+  }
+
+  .cabecera-proveedores {
+    @apply mb-6 flex items-center justify-between gap-4;
+  }
+
+  .titulo-proveedores {
+    @apply text-2xl font-bold;
+  }
+
+  .descripcion-proveedores {
+    @apply text-sm text-base-content/70;
+  }
+
+  .acciones-cabecera {
+    @apply flex items-center gap-3;
+  }
+
+  .boton-accion-primaria {
+    @apply btn btn-primary whitespace-nowrap font-semibold transition-all duration-200;
+  }
+
+  .boton-accion-primaria:hover,
+  .boton-guardar:hover {
+    box-shadow: 0 0 20px rgb(0 255 255 / 0.3);
+  }
+
+  .boton-secundario {
+    @apply btn btn-outline transition-all duration-200;
+  }
+
+  .boton-secundario:hover {
+    box-shadow: 0 0 16px rgb(0 255 255 / 0.2);
+  }
+
+  .estado-carga {
+    @apply py-8 text-center;
+  }
+
+  .aviso-error {
+    @apply alert alert-error mb-4;
+  }
+
+  .aviso-vacio {
+    @apply alert;
+  }
+
+  .tabla-contenedor {
+    @apply overflow-x-auto rounded-lg border border-base-300;
+  }
+
+  .tabla-proveedores {
+    @apply table;
+  }
+
+  .proveedor-nombre {
+    @apply font-medium;
+  }
+
+  .estado-proveedor {
+    @apply badge badge-sm;
+  }
+
+  .estado-activo {
+    @apply badge-success;
+  }
+
+  .estado-inactivo {
+    @apply badge-ghost;
+  }
+
+  .acciones-tabla {
+    @apply flex items-center gap-2;
+  }
+
+  .paginacion-proveedores {
+    @apply flex items-center justify-between gap-4 py-4;
+  }
+
+  .indicador-pagina {
+    @apply text-sm text-base-content/70;
+  }
+
+  .modal-proveedor {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4;
+  }
+
+  .tarjeta-proveedor {
+    @apply max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-base-300 bg-base-200 p-6 shadow-2xl;
+  }
+
+  .cabecera-formulario {
+    @apply mb-6 flex items-center justify-between gap-4;
+  }
+
+  .titulo-formulario {
+    @apply text-xl font-bold;
+  }
+
+  .boton-cerrar {
+    @apply btn btn-ghost btn-sm text-base-content/70;
+  }
+
+  .formulario-proveedor {
+    @apply space-y-4;
+  }
+
+  .acciones-formulario {
+    @apply flex justify-end gap-3 pt-2;
+  }
+
+  .boton-guardar {
+    @apply btn btn-primary font-semibold transition-all duration-200;
+  }
+}
+
+@media (max-width: 640px) {
+  .cabecera-proveedores {
+    @apply items-start flex-col;
+  }
+
+  .acciones-cabecera {
+    @apply w-full flex-col;
+  }
+
+  .acciones-cabecera > button,
+  .acciones-formulario > button {
+    @apply w-full;
+  }
+
+  .acciones-tabla {
+    @apply flex-col items-stretch;
+  }
+
+  .acciones-formulario {
+    @apply flex-col-reverse;
+  }
+}

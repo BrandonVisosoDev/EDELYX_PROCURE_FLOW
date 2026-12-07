@@ -18,4 +18,16 @@ export class SupplierService {
   create(request: SupplierRequest): Observable<SupplierResponse> {
     return this.http.post<SupplierResponse>(this.apiUrl, request);
   }
+
+  findById(id: number): Observable<SupplierResponse> {
+    return this.http.get<SupplierResponse>(`${this.apiUrl}/${id}`);
+  }
+
+  update(id: number, request: SupplierRequest): Observable<SupplierResponse> {
+    return this.http.put<SupplierResponse>(`${this.apiUrl}/${id}`, request);
+  }
+
+  deactivate(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

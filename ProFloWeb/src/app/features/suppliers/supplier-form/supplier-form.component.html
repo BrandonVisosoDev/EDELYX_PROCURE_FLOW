@@ -1,0 +1,99 @@
+<div class="modal-proveedor">
+  <section
+    class="tarjeta-proveedor"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="titulo-formulario-proveedor"
+    tabindex="-1"
+    (keydown.escape)="cancel.emit()"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="cabecera-formulario">
+      <h2 class="titulo-formulario" id="titulo-formulario-proveedor">
+        {{ supplier ? 'Editar proveedor' : 'Nuevo proveedor' }}
+      </h2>
+      <button
+        class="boton-cerrar"
+        type="button"
+        aria-label="Cerrar formulario"
+        (click)="cancel.emit()"
+      >
+        Cerrar
+      </button>
+    </header>
+
+    <form class="formulario-proveedor" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="grupo-campo">
+        <label class="etiqueta" for="supplier-name">Nombre</label>
+        <input class="campo" id="supplier-name" type="text" formControlName="name" />
+        @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+          <p class="mensaje-error">El nombre es obligatorio.</p>
+        } @else if (form.controls.name.touched && form.controls.name.hasError('pattern')) {
+          <p class="mensaje-error">El nombre no puede contener solo espacios.</p>
+        }
+      </div>
+
+      <div class="grupo-campo">
+        <label class="etiqueta" for="supplier-tax-id">RFC / Tax ID</label>
+        <input class="campo" id="supplier-tax-id" type="text" formControlName="taxId" />
+        @if (form.controls.taxId.touched && form.controls.taxId.hasError('required')) {
+          <p class="mensaje-error">El RFC / Tax ID es obligatorio.</p>
+        } @else if (form.controls.taxId.touched && form.controls.taxId.hasError('pattern')) {
+          <p class="mensaje-error">El RFC / Tax ID no puede contener solo espacios.</p>
+        }
+      </div>
+
+      <div class="grupo-campo">
+        <label class="etiqueta" for="supplier-email">Correo electrónico</label>
+        <input class="campo" id="supplier-email" type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+          <p class="mensaje-error">El correo es obligatorio.</p>
+        } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+          <p class="mensaje-error">Ingresa un correo válido.</p>
+        }
+      </div>
+
+      <div class="grupo-campo">
+        <label class="etiqueta" for="supplier-phone">Teléfono (opcional)</label>
+        <input class="campo" id="supplier-phone" type="tel" formControlName="phone" />
+      </div>
+
+      <div class="grupo-campo">
+        <label class="etiqueta" for="supplier-payment-terms">Días de pago</label>
+        <input
+          class="campo"
+          id="supplier-payment-terms"
+          type="number"
+          min="1"
+          formControlName="paymentTermsDays"
+        />
+        @if (
+          form.controls.paymentTermsDays.touched &&
+          form.controls.paymentTermsDays.hasError('required')
+        ) {
+          <p class="mensaje-error">Los días de pago son obligatorios.</p>
+        } @else if (
+          form.controls.paymentTermsDays.touched && form.controls.paymentTermsDays.hasError('min')
+        ) {
+          <p class="mensaje-error">Los días de pago deben ser al menos 1.</p>
+        } @else if (
+          form.controls.paymentTermsDays.touched &&
+          form.controls.paymentTermsDays.hasError('pattern')
+        ) {
+          <p class="mensaje-error">Los días de pago deben ser un número entero.</p>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <p class="mensaje-error" role="alert">{{ errorMessage }}</p>
+      }
+
+      <div class="acciones-formulario">
+        <button class="boton-secundario" type="button" (click)="cancel.emit()">Cancelar</button>
+        <button class="boton-guardar" type="submit">
+          {{ supplier ? 'Guardar cambios' : 'Crear proveedor' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

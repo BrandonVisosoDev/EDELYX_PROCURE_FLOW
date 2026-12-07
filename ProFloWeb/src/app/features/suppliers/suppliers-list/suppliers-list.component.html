@@ -1,26 +1,31 @@
-<main class="mx-auto max-w-5xl p-6">
-  <header class="mb-6 flex items-center justify-between">
+<main class="pagina-proveedores">
+  <header class="cabecera-proveedores">
     <div>
-      <h1 class="text-2xl font-bold">Proveedores</h1>
-      <p class="text-sm opacity-70">Catálogo conectado al backend con JWT en memoria</p>
+      <h1 class="titulo-proveedores">Proveedores</h1>
+      <p class="descripcion-proveedores">Catálogo conectado al backend con JWT.</p>
     </div>
 
-    <button type="button" class="btn btn-outline btn-sm" (click)="onLogout()">Cerrar sesión</button>
+    <div class="acciones-cabecera">
+      <button class="boton-accion-primaria" type="button" (click)="openCreateForm()">
+        Nuevo proveedor
+      </button>
+      <button class="boton-secundario" type="button" (click)="onLogout()">Cerrar sesión</button>
+    </div>
   </header>
 
+  @if (actionErrorMessage()) {
+    <div class="aviso-error" role="alert">{{ actionErrorMessage() }}</div>
+  }
+
   @if (isLoading()) {
-    <p class="py-8 text-center">Cargando proveedores...</p>
+    <p class="estado-carga" role="status">Cargando proveedores...</p>
   } @else if (errorMessage()) {
-    <div class="alert alert-error">
-      <span>{{ errorMessage() }}</span>
-    </div>
+    <div class="aviso-error" role="alert">{{ errorMessage() }}</div>
   } @else if (suppliers().length === 0) {
-    <div class="alert">
-      <span>No hay proveedores registrados todavía.</span>
-    </div>
+    <div class="aviso-vacio">No hay proveedores registrados todavía.</div>
   } @else {
-    <div class="overflow-x-auto rounded-lg border border-base-300">
-      <table class="table">
+    <div class="tabla-contenedor">
+      <table class="tabla-proveedores">
         <thead>
           <tr>
             <th>Nombre</th>
@@ -28,28 +33,82 @@
             <th>Correo</th>
             <th>Días de pago</th>
             <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           @for (supplier of suppliers(); track supplier.id) {
             <tr>
-              <td class="font-medium">{{ supplier.name }}</td>
+              <td class="proveedor-nombre">{{ supplier.name }}</td>
               <td>{{ supplier.taxId }}</td>
               <td>{{ supplier.email }}</td>
               <td>{{ supplier.paymentTermsDays }} días</td>
               <td>
                 <span
-                  class="badge badge-sm"
-                  [class.badge-success]="supplier.status === 'ACTIVE'"
-                  [class.badge-ghost]="supplier.status !== 'ACTIVE'"
+                  class="estado-proveedor"
+                  [class.estado-activo]="supplier.status === 'ACTIVE'"
+                  [class.estado-inactivo]="supplier.status !== 'ACTIVE'"
                 >
                   {{ supplier.status }}
                 </span>
+              </td>
+              <td>
+                <div class="acciones-tabla">
+                  <button
+                    class="boton-secundario"
+                    type="button"
+                    (click)="openEditForm(supplier)"
+                  >
+                    Editar
+                  </button>
+                  @if (supplier.status === 'ACTIVE') {
+                    <button
+                      class="boton-secundario"
+                      type="button"
+                      (click)="onDeactivate(supplier)"
+                    >
+                      Desactivar
+                    </button>
+                  }
+                </div>
               </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+
+    @if (totalPages() > 1) {
+      <nav class="paginacion-proveedores" aria-label="Paginación de proveedores">
+        <button
+          class="boton-secundario"
+          type="button"
+          [disabled]="isFirst()"
+          (click)="goToPage(currentPage() - 1)"
+        >
+          Anterior
+        </button>
+        <span class="indicador-pagina">
+          Página {{ currentPage() + 1 }} de {{ totalPages() }}
+        </span>
+        <button
+          class="boton-secundario"
+          type="button"
+          [disabled]="isLast()"
+          (click)="goToPage(currentPage() + 1)"
+        >
+          Siguiente
+        </button>
+      </nav>
+    }
+  }
+
+  @if (isFormOpen()) {
+    <app-supplier-form
+      [supplier]="selectedSupplier()"
+      [errorMessage]="formErrorMessage()"
+      (save)="saveSupplier($event)"
+      (cancel)="closeForm()"
+    />
   }
 </main>

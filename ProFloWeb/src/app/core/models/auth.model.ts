@@ -17,3 +17,5 @@ export interface RefreshTokenRequest {
 export interface LogoutRequest {
   refreshToken: string;
 }
+
+export type UserRole = 'REQUESTER' | 'APPROVER' | 'TREASURY' | 'ADMIN';

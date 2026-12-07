@@ -20,4 +20,12 @@ export const routes: Routes = [
         (component) => component.SuppliersListComponent,
       ),
   },
+  {
+    path: 'purchase-orders',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/purchasing/purchase-orders/purchase-orders.component').then(
+        (component) => component.PurchaseOrdersComponent,
+      ),
+  },
 ];

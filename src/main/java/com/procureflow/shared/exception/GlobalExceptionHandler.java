@@ -2,6 +2,7 @@ package com.procureflow.shared.exception;
 
 import java.util.stream.Collectors;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -9,6 +10,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.procureflow.identity.exception.InvalidRefreshTokenException;
+import com.procureflow.purchasing.exception.InvalidPurchaseOrderDataException;
+import com.procureflow.purchasing.exception.InvalidPurchaseOrderStateException;
+import com.procureflow.purchasing.exception.PurchaseOrderNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -33,11 +37,34 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, errors);
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        String errors = ex.getConstraintViolations().stream()
+                .map(violation -> violation.getPropertyPath() + ": " + violation.getMessage())
+                .collect(Collectors.joining(", "));
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, errors);
+    }
+
     @ExceptionHandler(InvalidRefreshTokenException.class)
     public ProblemDetail handleInvalidRefreshToken(InvalidRefreshTokenException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
         problem.setTitle("Invalid refresh token");
         return problem;
+    }
+
+    @ExceptionHandler(PurchaseOrderNotFoundException.class)
+    public ProblemDetail handlePurchaseOrderNotFound(PurchaseOrderNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidPurchaseOrderStateException.class)
+    public ProblemDetail handleInvalidPurchaseOrderState(InvalidPurchaseOrderStateException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidPurchaseOrderDataException.class)
+    public ProblemDetail handleInvalidPurchaseOrderData(InvalidPurchaseOrderDataException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
 }

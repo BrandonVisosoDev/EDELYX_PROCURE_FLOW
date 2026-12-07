@@ -1,0 +1,313 @@
+@layer components {
+  .pagina-ordenes {
+    @apply mx-auto max-w-7xl space-y-6 p-6;
+  }
+
+  .cabecera-ordenes,
+  .cabecera-panel,
+  .cabecera-modal,
+  .cabecera-lineas {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .cabecera-ordenes {
+    @apply mb-2;
+  }
+
+  .etiqueta-seccion {
+    @apply mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-secondary;
+  }
+
+  .titulo-ordenes {
+    @apply text-3xl font-bold tracking-tight;
+  }
+
+  .descripcion-ordenes,
+  .texto-panel {
+    @apply mt-1 text-sm text-base-content/70;
+  }
+
+  .panel-ordenes {
+    @apply rounded-2xl border border-base-300 bg-base-200/70 p-5 shadow-lg;
+  }
+
+  .cabecera-panel {
+    @apply mb-4;
+  }
+
+  .titulo-panel {
+    @apply text-xl font-semibold;
+  }
+
+  .tabla-ordenes {
+    @apply table table-zebra;
+  }
+
+  .tabla-ordenes th {
+    @apply whitespace-nowrap text-xs uppercase tracking-wide text-base-content/60;
+  }
+
+  .numero-orden,
+  .importe-orden {
+    @apply whitespace-nowrap font-semibold;
+  }
+
+  .descripcion-celda {
+    @apply max-w-64;
+  }
+
+  .acciones-tabla {
+    @apply flex min-w-48 flex-wrap items-center gap-2;
+  }
+
+  .boton-compacto {
+    @apply btn-sm;
+  }
+
+  .boton-peligro {
+    @apply btn btn-outline btn-error;
+  }
+
+  .estado-orden {
+    @apply badge badge-sm whitespace-nowrap;
+  }
+
+  .estado-borrador {
+    @apply badge-ghost;
+  }
+
+  .estado-pendiente {
+    @apply badge-warning;
+  }
+
+  .estado-aprobada {
+    @apply badge-success;
+  }
+
+  .estado-rechazada {
+    @apply badge-error;
+  }
+
+  .estado-cancelada {
+    @apply badge-neutral;
+  }
+
+  .estado-carga,
+  .aviso-vacio {
+    @apply py-8 text-center text-base-content/70;
+  }
+
+  .aviso-error {
+    @apply alert alert-error mb-4;
+  }
+
+  .aviso-exito {
+    @apply alert alert-success mb-4;
+  }
+
+  .paginacion-ordenes {
+    @apply flex items-center justify-between gap-4 pt-4;
+  }
+
+  .indicador-pagina {
+    @apply text-sm text-base-content/70;
+  }
+
+  .limites-contenido {
+    @apply grid grid-cols-2 gap-6;
+  }
+
+  .tabla-limites {
+    @apply w-full;
+  }
+
+  .formulario-limite {
+    @apply flex flex-col items-start gap-3 rounded-xl border border-base-300 bg-base-100 p-4;
+  }
+
+  .capa-modal {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4;
+  }
+
+  .modal-orden {
+    @apply max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-base-300 bg-base-200 p-6 shadow-2xl;
+  }
+
+  .modal-detalle {
+    @apply max-w-5xl;
+  }
+
+  .cabecera-modal {
+    @apply mb-5;
+  }
+
+  .titulo-modal {
+    @apply text-2xl font-bold;
+  }
+
+  .boton-cerrar {
+    @apply btn btn-ghost btn-sm text-base-content/70;
+  }
+
+  .formulario-orden {
+    @apply space-y-5;
+  }
+
+  .campo-grupo {
+    @apply min-w-0;
+  }
+
+  .campo-texto {
+    @apply h-auto min-h-20 py-3;
+  }
+
+  .cabecera-lineas {
+    @apply border-b border-base-300 pb-3;
+  }
+
+  .titulo-lineas {
+    @apply mb-2 text-lg font-semibold;
+  }
+
+  .lista-lineas {
+    @apply space-y-4;
+  }
+
+  .partida-orden {
+    @apply grid grid-cols-[minmax(12rem,2fr)_minmax(6rem,0.7fr)_minmax(8rem,1fr)_minmax(8rem,1fr)_auto] items-end gap-3 rounded-xl border border-base-300 bg-base-100 p-4;
+  }
+
+  .importe-partida {
+    @apply flex min-h-12 flex-col justify-center text-sm text-base-content/70;
+  }
+
+  .importe-partida strong,
+  .total-estimado strong {
+    @apply text-base font-semibold text-base-content;
+  }
+
+  .boton-quitar {
+    @apply btn-sm;
+  }
+
+  .total-estimado {
+    @apply flex items-center justify-between rounded-xl bg-base-100 p-4 text-sm;
+  }
+
+  .acciones-formulario {
+    @apply flex justify-end gap-3 pt-2;
+  }
+
+  .resumen-orden {
+    @apply mb-5 grid grid-cols-4 gap-3;
+  }
+
+  .resumen-orden > div {
+    @apply rounded-lg bg-base-100 p-3;
+  }
+
+  .resumen-orden dt {
+    @apply text-xs uppercase tracking-wide text-base-content/60;
+  }
+
+  .resumen-orden dd {
+    @apply mt-1 font-medium;
+  }
+
+  .resumen-descripcion {
+    @apply col-span-2;
+  }
+
+  .tabla-detalle {
+    @apply w-full;
+  }
+
+  .historial-aprobacion,
+  .panel-decision {
+    @apply mt-5 space-y-3 rounded-xl border border-base-300 bg-base-100 p-4;
+  }
+
+  .registro-aprobacion {
+    @apply grid grid-cols-[1fr_auto] gap-1 border-t border-base-300 pt-3 text-sm;
+  }
+
+  .registro-aprobacion p {
+    @apply col-span-2 text-base-content/70;
+  }
+
+  .registro-aprobacion span {
+    @apply text-base-content/60;
+  }
+
+  .panel-decision .etiqueta {
+    @apply mt-2;
+  }
+
+  .total-detalle {
+    @apply mr-auto self-center text-lg font-bold;
+  }
+}
+
+@media (max-width: 900px) {
+  .partida-orden {
+    @apply grid-cols-2;
+  }
+
+  .partida-descripcion {
+    @apply col-span-2;
+  }
+
+  .boton-quitar {
+    @apply justify-self-end;
+  }
+}
+
+@media (max-width: 640px) {
+  .pagina-ordenes {
+    @apply p-4;
+  }
+
+  .cabecera-ordenes,
+  .cabecera-panel,
+  .cabecera-lineas {
+    @apply items-start flex-col;
+  }
+
+  .acciones-cabecera {
+    @apply w-full flex-col items-stretch;
+  }
+
+  .acciones-cabecera > a,
+  .acciones-cabecera > button {
+    @apply w-full;
+  }
+
+  .limites-contenido,
+  .resumen-orden {
+    @apply grid-cols-1;
+  }
+
+  .resumen-descripcion {
+    @apply col-span-1;
+  }
+
+  .partida-orden {
+    @apply grid-cols-1;
+  }
+
+  .partida-descripcion {
+    @apply col-span-1;
+  }
+
+  .acciones-formulario {
+    @apply flex-col-reverse;
+  }
+
+  .acciones-formulario > button {
+    @apply w-full;
+  }
+
+  .modal-orden {
+    @apply p-4;
+  }
+}

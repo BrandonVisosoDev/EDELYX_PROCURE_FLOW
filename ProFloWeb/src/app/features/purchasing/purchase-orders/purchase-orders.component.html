@@ -1,0 +1,481 @@
+<main class="pagina-ordenes">
+  <header class="cabecera-ordenes">
+    <div>
+      <p class="etiqueta-seccion">ProcureFlow · Purchasing</p>
+      <h1 class="titulo-ordenes">Órdenes de compra</h1>
+      <p class="descripcion-ordenes">
+        Prepara solicitudes, da seguimiento y resuelve las aprobaciones pendientes.
+      </p>
+    </div>
+    <nav class="acciones-cabecera" aria-label="Navegación principal">
+      <a class="boton-secundario" routerLink="/suppliers">Proveedores</a>
+      @if (isRequester()) {
+        <button
+          class="boton-accion-primaria"
+          type="button"
+          [disabled]="suppliers().length === 0"
+          (click)="openCreateForm()"
+        >
+          Nueva orden
+        </button>
+      }
+      <button class="boton-secundario" type="button" (click)="onLogout()">
+        Cerrar sesión
+      </button>
+    </nav>
+  </header>
+
+  @if (actionMessage()) {
+    <div class="aviso-exito" role="status">{{ actionMessage() }}</div>
+  }
+  @if (supplierErrorMessage()) {
+    <div class="aviso-error" role="alert">{{ supplierErrorMessage() }}</div>
+  }
+  @if (actionErrorMessage()) {
+    <div class="aviso-error" role="alert">{{ actionErrorMessage() }}</div>
+  }
+
+  <section class="panel-ordenes" aria-labelledby="titulo-listado">
+    <div class="cabecera-panel">
+      <div>
+        <h2 id="titulo-listado" class="titulo-panel">Listado de órdenes</h2>
+        <p class="texto-panel">
+          @if (isRequester()) {
+            Tus borradores y solicitudes enviadas.
+          } @else if (isApprover()) {
+            Órdenes disponibles según tu rol y límite de aprobación.
+          } @else {
+            Órdenes visibles para tu cuenta.
+          }
+        </p>
+      </div>
+      <button class="boton-secundario" type="button" (click)="loadOrders()">
+        Actualizar
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <p class="estado-carga" role="status">Cargando órdenes...</p>
+    } @else if (errorMessage()) {
+      <div class="aviso-error" role="alert">{{ errorMessage() }}</div>
+    } @else if (orders().length === 0) {
+      <div class="aviso-vacio">
+        @if (isApprover()) {
+          No hay órdenes pendientes que puedas aprobar.
+        } @else {
+          Aún no hay órdenes para mostrar.
+        }
+      </div>
+    } @else {
+      <div class="tabla-contenedor">
+        <table class="tabla-ordenes">
+          <thead>
+            <tr>
+              <th>Orden</th>
+              <th>Proveedor</th>
+              <th>Descripción</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th>Creada</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.id) {
+              <tr>
+                <td class="numero-orden">{{ order.number }}</td>
+                <td>{{ supplierName(order.supplierId) }}</td>
+                <td class="descripcion-celda">{{ order.description }}</td>
+                <td class="importe-orden">
+                  {{ order.totalAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}
+                </td>
+                <td>
+                  <span
+                    class="estado-orden"
+                    [class.estado-borrador]="order.status === 'DRAFT'"
+                    [class.estado-pendiente]="order.status === 'PENDING_APPROVAL'"
+                    [class.estado-aprobada]="order.status === 'APPROVED'"
+                    [class.estado-rechazada]="order.status === 'REJECTED'"
+                    [class.estado-cancelada]="order.status === 'CANCELLED'"
+                  >
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </td>
+                <td>{{ order.createdAt | date: 'mediumDate' }}</td>
+                <td>
+                  <div class="acciones-tabla">
+                    <button class="boton-secundario boton-compacto" type="button" (click)="openDetails(order)">
+                      Ver
+                    </button>
+                    @if (canEdit(order)) {
+                      <button class="boton-secundario boton-compacto" type="button" (click)="openEditForm(order)">
+                        Editar
+                      </button>
+                    }
+                    @if (isRequester() && order.status === 'DRAFT') {
+                      <button
+                        class="boton-accion-primaria boton-compacto"
+                        type="button"
+                        [disabled]="isActing()"
+                        (click)="submitOrder(order)"
+                      >
+                        Enviar
+                      </button>
+                    }
+                    @if (canCancel(order)) {
+                      <button
+                        class="boton-peligro boton-compacto"
+                        type="button"
+                        [disabled]="isActing()"
+                        (click)="cancelOrder(order)"
+                      >
+                        Cancelar
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (totalPages() > 1) {
+        <nav class="paginacion-ordenes" aria-label="Paginación de órdenes">
+          <button
+            class="boton-secundario"
+            type="button"
+            [disabled]="isFirst()"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            Anterior
+          </button>
+          <span class="indicador-pagina">
+            Página {{ currentPage() + 1 }} de {{ totalPages() }}
+          </span>
+          <button
+            class="boton-secundario"
+            type="button"
+            [disabled]="isLast()"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </section>
+
+  @if (isAdmin()) {
+    <section class="panel-ordenes panel-limites" aria-labelledby="titulo-limites">
+      <div class="cabecera-panel">
+        <div>
+          <h2 id="titulo-limites" class="titulo-panel">Límites de aprobación</h2>
+          <p class="texto-panel">Configura el máximo que puede aprobar cada rol.</p>
+        </div>
+      </div>
+      @if (limitsErrorMessage()) {
+        <div class="aviso-error" role="alert">{{ limitsErrorMessage() }}</div>
+      }
+      @if (limitsSuccessMessage()) {
+        <div class="aviso-exito" role="status">{{ limitsSuccessMessage() }}</div>
+      }
+      <div class="limites-contenido">
+        <div class="tabla-contenedor">
+          <table class="tabla-ordenes tabla-limites">
+            <thead>
+              <tr>
+                <th>Rol</th>
+                <th>Límite máximo</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (role of configurableRoles; track role) {
+                <tr>
+                  <td>{{ roleLabel(role) }}</td>
+                  <td>
+                    @if (approvalLimitForRole(role); as limit) {
+                      {{ limit.maxAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}
+                    } @else {
+                      Sin configurar
+                    }
+                  </td>
+                  <td>
+                    <button class="boton-secundario boton-compacto" type="button" (click)="selectLimit(role)">
+                      Configurar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <form class="formulario-limite" [formGroup]="limitForm" (ngSubmit)="saveLimit()">
+          <label class="etiqueta" for="rol-limite">Rol</label>
+          <select id="rol-limite" class="campo" formControlName="role">
+            <option value="APPROVER">Aprobador</option>
+            <option value="ADMIN">Administración</option>
+          </select>
+          <label class="etiqueta" for="monto-limite">Monto máximo (MXN)</label>
+          <input
+            id="monto-limite"
+            class="campo"
+            type="number"
+            min="0"
+            step="0.01"
+            formControlName="maxAmount"
+          />
+          @if (limitForm.controls.maxAmount.touched && limitForm.controls.maxAmount.invalid) {
+            <p class="mensaje-error">Ingresa un monto válido con máximo dos decimales.</p>
+          }
+          <button class="boton-accion-primaria" type="submit">Guardar límite</button>
+        </form>
+      </div>
+    </section>
+  }
+</main>
+
+@if (isEditorOpen()) {
+  <div class="capa-modal" role="presentation">
+    <section class="modal-orden" role="dialog" aria-modal="true" aria-labelledby="titulo-editor">
+      <header class="cabecera-modal">
+        <div>
+          <p class="etiqueta-seccion">Borrador</p>
+          <h2 id="titulo-editor" class="titulo-modal">
+            {{ editingOrder() ? 'Editar orden' : 'Nueva orden de compra' }}
+          </h2>
+        </div>
+        <button class="boton-cerrar" type="button" aria-label="Cerrar" (click)="closeEditor()">
+          Cerrar
+        </button>
+      </header>
+      @if (editorErrorMessage()) {
+        <div class="aviso-error" role="alert">{{ editorErrorMessage() }}</div>
+      }
+      <form class="formulario-orden" [formGroup]="orderForm" (ngSubmit)="saveOrder()">
+        <div class="campo-grupo">
+          <label class="etiqueta" for="proveedor-orden">Proveedor activo</label>
+          <select id="proveedor-orden" class="campo" formControlName="supplierId">
+            <option [ngValue]="0" disabled>Selecciona un proveedor</option>
+            @for (supplier of suppliers(); track supplier.id) {
+              <option [ngValue]="supplier.id">{{ supplier.name }} · {{ supplier.taxId }}</option>
+            }
+          </select>
+          @if (
+            orderForm.controls.supplierId.touched &&
+            orderForm.controls.supplierId.invalid
+          ) {
+            <p class="mensaje-error">Selecciona un proveedor activo.</p>
+          }
+        </div>
+        <div class="campo-grupo">
+          <label class="etiqueta" for="descripcion-orden">Descripción</label>
+          <textarea
+            id="descripcion-orden"
+            class="campo campo-texto"
+            rows="3"
+            maxlength="500"
+            formControlName="description"
+          ></textarea>
+          @if (
+            orderForm.controls.description.touched &&
+            orderForm.controls.description.invalid
+          ) {
+            <p class="mensaje-error">La descripción es requerida (máximo 500 caracteres).</p>
+          }
+        </div>
+
+        <div class="cabecera-lineas">
+          <div>
+            <h3 class="titulo-lineas">Partidas</h3>
+            <p class="texto-panel">Los importes finales se calculan y validan en el servidor.</p>
+          </div>
+          <button class="boton-secundario" type="button" (click)="addLine()">
+            Agregar partida
+          </button>
+        </div>
+        <div class="lista-lineas" formArrayName="lines">
+          @for (line of lineControls(); track $index; let index = $index) {
+            <div class="partida-orden" [formGroupName]="index">
+              <div class="campo-grupo partida-descripcion">
+                <label class="etiqueta" [for]="'partida-descripcion-' + index">Descripción</label>
+                <input
+                  class="campo"
+                  [id]="'partida-descripcion-' + index"
+                  type="text"
+                  maxlength="255"
+                  formControlName="description"
+                />
+                @if (line.controls.description.touched && line.controls.description.invalid) {
+                  <p class="mensaje-error">Escribe una descripción de hasta 255 caracteres.</p>
+                }
+              </div>
+              <div class="campo-grupo">
+                <label class="etiqueta" [for]="'partida-cantidad-' + index">Cantidad</label>
+                <input
+                  class="campo"
+                  [id]="'partida-cantidad-' + index"
+                  type="number"
+                  min="1"
+                  step="1"
+                  formControlName="quantity"
+                />
+                @if (line.controls.quantity.touched && line.controls.quantity.invalid) {
+                  <p class="mensaje-error">Usa una cantidad entera mayor a cero.</p>
+                }
+              </div>
+              <div class="campo-grupo">
+                <label class="etiqueta" [for]="'partida-precio-' + index">Precio unitario</label>
+                <input
+                  class="campo"
+                  [id]="'partida-precio-' + index"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  formControlName="unitPrice"
+                />
+                @if (line.controls.unitPrice.touched && line.controls.unitPrice.invalid) {
+                  <p class="mensaje-error">El precio debe ser positivo y tener hasta dos decimales.</p>
+                }
+              </div>
+              <div class="importe-partida">
+                <span>Importe estimado</span>
+                <strong>
+                  {{ lineTotal(index) | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}
+                </strong>
+              </div>
+              <button
+                class="boton-peligro boton-quitar"
+                type="button"
+                [disabled]="lineControls().length <= 1"
+                (click)="removeLine(index)"
+              >
+                Quitar
+              </button>
+            </div>
+          }
+        </div>
+        <div class="total-estimado">
+          <span>Total estimado</span>
+          <strong>{{ estimatedTotal() | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</strong>
+        </div>
+        <footer class="acciones-formulario">
+          <button class="boton-secundario" type="button" (click)="closeEditor()">Cancelar</button>
+          <button class="boton-accion-primaria" type="submit" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando...' : 'Guardar borrador' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (selectedOrder(); as order) {
+  <div class="capa-modal" role="presentation">
+    <section class="modal-orden modal-detalle" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle">
+      <header class="cabecera-modal">
+        <div>
+          <p class="etiqueta-seccion">{{ order.number }}</p>
+          <h2 id="titulo-detalle" class="titulo-modal">Detalle de la orden</h2>
+        </div>
+        <button class="boton-cerrar" type="button" aria-label="Cerrar" (click)="closeDetails()">
+          Cerrar
+        </button>
+      </header>
+      @if (actionErrorMessage()) {
+        <div class="aviso-error" role="alert">{{ actionErrorMessage() }}</div>
+      }
+      <dl class="resumen-orden">
+        <div><dt>Proveedor</dt><dd>{{ supplierName(order.supplierId) }}</dd></div>
+        <div><dt>Solicitante</dt><dd>#{{ order.requesterId }}</dd></div>
+        <div><dt>Departamento</dt><dd>#{{ order.departmentId }}</dd></div>
+        <div><dt>Estado</dt><dd>{{ statusLabel(order.status) }}</dd></div>
+        <div class="resumen-descripcion"><dt>Descripción</dt><dd>{{ order.description }}</dd></div>
+      </dl>
+      <h3 class="titulo-lineas">Partidas</h3>
+      <div class="tabla-contenedor">
+        <table class="tabla-ordenes tabla-detalle">
+          <thead>
+            <tr><th>Descripción</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr>
+          </thead>
+          <tbody>
+            @for (line of order.lines; track line.id) {
+              <tr>
+                <td>{{ line.description }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ line.unitPrice | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+                <td>{{ line.lineTotal | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr><th colspan="3">Total</th><th>{{ order.totalAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</th></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      @if (order.approvalSteps.length > 0) {
+        <section class="historial-aprobacion">
+          <h3 class="titulo-lineas">Historial de aprobación</h3>
+          @for (step of order.approvalSteps; track step.id) {
+            <article class="registro-aprobacion">
+              <strong>{{ step.decision === 'APPROVED' ? 'Aprobada' : 'Rechazada' }} · usuario #{{ step.approverId }}</strong>
+              <span>{{ step.decidedAt | date: 'medium' }}</span>
+              @if (step.comment) {
+                <p>{{ step.comment }}</p>
+              }
+            </article>
+          }
+        </section>
+      }
+
+      @if (isApprover() && order.status === 'PENDING_APPROVAL') {
+        <section class="panel-decision">
+          <label class="etiqueta" for="comentario-aprobacion">Comentario (opcional)</label>
+          <textarea
+            id="comentario-aprobacion"
+            class="campo campo-texto"
+            rows="2"
+            maxlength="1000"
+            [value]="decisionComment()"
+            (input)="onDecisionCommentInput($event)"
+          ></textarea>
+          <label class="etiqueta" for="motivo-rechazo">Motivo de rechazo</label>
+          <textarea
+            id="motivo-rechazo"
+            class="campo campo-texto"
+            rows="2"
+            maxlength="1000"
+            [value]="rejectionReason()"
+            (input)="onRejectionReasonInput($event)"
+          ></textarea>
+          <div class="acciones-formulario">
+            <button
+              class="boton-peligro"
+              type="button"
+              [disabled]="isActing()"
+              (click)="rejectSelectedOrder()"
+            >
+              Rechazar
+            </button>
+            <button
+              class="boton-accion-primaria"
+              type="button"
+              [disabled]="isActing()"
+              (click)="approveSelectedOrder()"
+            >
+              Aprobar
+            </button>
+          </div>
+        </section>
+      }
+      <footer class="acciones-formulario">
+        <span class="total-detalle">
+          {{ order.totalAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}
+        </span>
+        <button class="boton-secundario" type="button" (click)="closeDetails()">Cerrar detalle</button>
+      </footer>
+    </section>
+  </div>
+}

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
 import { SupplierService } from '../../../core/services/supplier.service';
@@ -10,7 +10,7 @@ import { SupplierFormComponent } from '../supplier-form/supplier-form.component'
 @Component({
   selector: 'app-suppliers-list',
   standalone: true,
-  imports: [SupplierFormComponent],
+  imports: [RouterLink, SupplierFormComponent],
   templateUrl: './suppliers-list.component.html',
 })
 export class SuppliersListComponent implements OnInit {
@@ -18,6 +18,7 @@ export class SuppliersListComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  readonly role = this.authService.role;
   readonly suppliers = signal<SupplierResponse[]>([]);
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');

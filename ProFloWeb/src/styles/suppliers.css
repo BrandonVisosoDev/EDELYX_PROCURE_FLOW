@@ -127,6 +127,7 @@
   }
 
   .acciones-cabecera > button,
+  .acciones-cabecera > a,
   .acciones-formulario > button {
     @apply w-full;
   }

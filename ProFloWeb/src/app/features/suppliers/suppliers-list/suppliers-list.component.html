@@ -6,6 +6,9 @@
     </div>
 
     <div class="acciones-cabecera">
+      @if (role() !== 'TREASURY') {
+        <a class="boton-secundario" routerLink="/purchase-orders">Órdenes de compra</a>
+      }
       <button class="boton-accion-primaria" type="button" (click)="openCreateForm()">
         Nuevo proveedor
       </button>

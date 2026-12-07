@@ -54,7 +54,11 @@ export class LoginComponent {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.isLoading = false;
-        void this.router.navigate(['/suppliers']);
+        const destination =
+          this.authService.role() === 'APPROVER' || this.authService.role() === 'ADMIN'
+            ? '/purchase-orders'
+            : '/suppliers';
+        void this.router.navigate([destination]);
         this.changeDetector.markForCheck();
       },
       error: (error: HttpErrorResponse) => {

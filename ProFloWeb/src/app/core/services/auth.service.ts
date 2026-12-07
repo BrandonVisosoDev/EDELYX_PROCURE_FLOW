@@ -7,6 +7,7 @@ import {
   LogoutRequest,
   RefreshTokenRequest,
   TokenResponse,
+  UserRole,
 } from '../models/auth.model';
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,7 @@ export class AuthService {
 
   // Estado reactivo para saber si hay sesión activa
   readonly isAuthenticated = computed(() => this.accessTokenSignal() !== null);
+  readonly role = computed(() => this.readRole(this.accessTokenSignal()));
 
   login(request: LoginRequest): Observable<TokenResponse> {
     return this.http
@@ -77,5 +79,36 @@ export class AuthService {
   private clearSession(): void {
     this.accessTokenSignal.set(null);
     sessionStorage.removeItem(this.refreshTokenKey);
+  }
+
+  private readRole(token: string | null): UserRole | null {
+    const payload = token?.split('.')[1];
+    if (!payload) {
+      return null;
+    }
+
+    try {
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const claims: unknown = JSON.parse(
+        atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4)),
+      );
+      if (typeof claims !== 'object' || claims === null || !('role' in claims)) {
+        return null;
+      }
+
+      const role = claims.role;
+      if (
+        role === 'REQUESTER' ||
+        role === 'APPROVER' ||
+        role === 'TREASURY' ||
+        role === 'ADMIN'
+      ) {
+        return role;
+      }
+    } catch {
+      return null;
+    }
+
+    return null;
   }
 }

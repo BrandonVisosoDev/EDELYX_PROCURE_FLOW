@@ -9,9 +9,17 @@
       @if (role() !== 'TREASURY') {
         <a class="boton-secundario" routerLink="/purchase-orders">Órdenes de compra</a>
       }
-      <button class="boton-accion-primaria" type="button" (click)="openCreateForm()">
-        Nuevo proveedor
-      </button>
+      @if (role() === 'TREASURY' || role() === 'ADMIN') {
+        <a class="boton-secundario" routerLink="/invoices">Facturas y pagos</a>
+      }
+      @if (role() === 'ADMIN') {
+        <a class="boton-secundario" routerLink="/audit-events">Auditoría</a>
+      }
+      @if (role() === 'ADMIN') {
+        <button class="boton-accion-primaria" type="button" (click)="openCreateForm()">
+          Nuevo proveedor
+        </button>
+      }
       <button class="boton-secundario" type="button" (click)="onLogout()">Cerrar sesión</button>
     </div>
   </header>
@@ -57,21 +65,23 @@
               </td>
               <td>
                 <div class="acciones-tabla">
-                  <button
-                    class="boton-secundario"
-                    type="button"
-                    (click)="openEditForm(supplier)"
-                  >
-                    Editar
-                  </button>
-                  @if (supplier.status === 'ACTIVE') {
+                  @if (role() === 'ADMIN') {
                     <button
                       class="boton-secundario"
                       type="button"
-                      (click)="onDeactivate(supplier)"
+                      (click)="openEditForm(supplier)"
                     >
-                      Desactivar
+                      Editar
                     </button>
+                    @if (supplier.status === 'ACTIVE') {
+                      <button
+                        class="boton-secundario"
+                        type="button"
+                        (click)="onDeactivate(supplier)"
+                      >
+                        Desactivar
+                      </button>
+                    }
                   }
                 </div>
               </td>

@@ -13,6 +13,11 @@ import com.procureflow.identity.exception.InvalidRefreshTokenException;
 import com.procureflow.purchasing.exception.InvalidPurchaseOrderDataException;
 import com.procureflow.purchasing.exception.InvalidPurchaseOrderStateException;
 import com.procureflow.purchasing.exception.PurchaseOrderNotFoundException;
+import com.procureflow.payables.exception.DuplicateSupplierInvoiceException;
+import com.procureflow.payables.exception.InvalidInvoiceDataException;
+import com.procureflow.payables.exception.InvalidInvoiceStateException;
+import com.procureflow.payables.exception.PaymentNotFoundException;
+import com.procureflow.payables.exception.SupplierInvoiceNotFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -64,6 +69,31 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidPurchaseOrderDataException.class)
     public ProblemDetail handleInvalidPurchaseOrderData(InvalidPurchaseOrderDataException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(SupplierInvoiceNotFoundException.class)
+    public ProblemDetail handleSupplierInvoiceNotFound(SupplierInvoiceNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(PaymentNotFoundException.class)
+    public ProblemDetail handlePaymentNotFound(PaymentNotFoundException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateSupplierInvoiceException.class)
+    public ProblemDetail handleDuplicateSupplierInvoice(DuplicateSupplierInvoiceException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidInvoiceStateException.class)
+    public ProblemDetail handleInvalidInvoiceState(InvalidInvoiceStateException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidInvoiceDataException.class)
+    public ProblemDetail handleInvalidInvoiceData(InvalidInvoiceDataException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 

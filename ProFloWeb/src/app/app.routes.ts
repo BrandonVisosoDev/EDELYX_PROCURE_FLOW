@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -22,10 +23,29 @@ export const routes: Routes = [
   },
   {
     path: 'purchase-orders',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['REQUESTER', 'APPROVER', 'ADMIN'] },
     loadComponent: () =>
       import('./features/purchasing/purchase-orders/purchase-orders.component').then(
         (component) => component.PurchaseOrdersComponent,
+      ),
+  },
+  {
+    path: 'invoices',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['TREASURY', 'ADMIN'] },
+    loadComponent: () =>
+      import('./features/payables/invoices/invoices.component').then(
+        (component) => component.InvoicesComponent,
+      ),
+  },
+  {
+    path: 'audit-events',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['ADMIN'] },
+    loadComponent: () =>
+      import('./features/audit/audit-events/audit-events.component').then(
+        (component) => component.AuditEventsComponent,
       ),
   },
 ];

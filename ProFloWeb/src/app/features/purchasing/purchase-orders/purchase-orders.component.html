@@ -9,6 +9,9 @@
     </div>
     <nav class="acciones-cabecera" aria-label="Navegación principal">
       <a class="boton-secundario" routerLink="/suppliers">Proveedores</a>
+      @if (role() === 'TREASURY' || role() === 'ADMIN') {
+        <a class="boton-secundario" routerLink="/invoices">Facturas y pagos</a>
+      }
       @if (isRequester()) {
         <button
           class="boton-accion-primaria"

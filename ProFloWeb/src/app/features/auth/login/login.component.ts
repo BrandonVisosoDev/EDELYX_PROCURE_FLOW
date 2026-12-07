@@ -54,10 +54,13 @@ export class LoginComponent {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.isLoading = false;
-        const destination =
-          this.authService.role() === 'APPROVER' || this.authService.role() === 'ADMIN'
-            ? '/purchase-orders'
-            : '/suppliers';
+        const role = this.authService.role();
+        let destination = '/suppliers';
+        if (role === 'TREASURY') {
+          destination = '/invoices';
+        } else if (role === 'APPROVER' || role === 'ADMIN') {
+          destination = '/purchase-orders';
+        }
         void this.router.navigate([destination]);
         this.changeDetector.markForCheck();
       },

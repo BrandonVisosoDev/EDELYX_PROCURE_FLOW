@@ -12,6 +12,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.procureflow.audit.api.AuditApi;
+import com.procureflow.audit.api.AuditEventData;
 import com.procureflow.enums.ApprovalDecision;
 import com.procureflow.enums.PurchaseOrderStatus;
 import com.procureflow.enums.Role;
@@ -46,18 +48,21 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
   private final ApprovalLimitRepository approvalLimitRepository;
   private final IdentityApi identityApi;
   private final SupplierApi supplierApi;
+  private final AuditApi auditApi;
 
   public PurchaseOrderServiceImpl(
       PurchaseOrderRepository purchaseOrderRepository,
       ApprovalStepRepository approvalStepRepository,
       ApprovalLimitRepository approvalLimitRepository,
       IdentityApi identityApi,
-      SupplierApi supplierApi) {
+      SupplierApi supplierApi,
+      AuditApi auditApi) {
     this.purchaseOrderRepository = purchaseOrderRepository;
     this.approvalStepRepository = approvalStepRepository;
     this.approvalLimitRepository = approvalLimitRepository;
     this.identityApi = identityApi;
     this.supplierApi = supplierApi;
+    this.auditApi = auditApi;
   }
 
   @Override
@@ -103,7 +108,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     order.setUpdatedAt(now);
     replaceLines(order, request.lines());
 
-    return toResponse(purchaseOrderRepository.save(order));
+    PurchaseOrder savedOrder = purchaseOrderRepository.save(order);
+    recordAudit(savedOrder.getId(), "CREATED", user.id(), "Purchase order created as draft.");
+    return toResponse(savedOrder);
   }
 
   @Override
@@ -120,7 +127,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     replaceLines(order, request.lines());
     order.setUpdatedAt(now());
 
-    return toResponse(purchaseOrderRepository.save(order));
+    PurchaseOrder savedOrder = purchaseOrderRepository.save(order);
+    recordAudit(savedOrder.getId(), "UPDATED", user.id(), "Draft purchase order updated.");
+    return toResponse(savedOrder);
   }
 
   @Override
@@ -145,7 +154,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     order.setStatus(PurchaseOrderStatus.PENDING_APPROVAL);
     order.setUpdatedAt(now());
-    return toResponse(purchaseOrderRepository.save(order));
+    PurchaseOrder savedOrder = purchaseOrderRepository.save(order);
+    recordAudit(savedOrder.getId(), "SUBMITTED", user.id(), "Purchase order submitted for approval.");
+    return toResponse(savedOrder);
   }
 
   @Override
@@ -163,7 +174,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         request == null ? null : normalizeOptional(request.comment()));
     order.setStatus(PurchaseOrderStatus.APPROVED);
     order.setUpdatedAt(now());
-    return toResponse(purchaseOrderRepository.save(order));
+    PurchaseOrder savedOrder = purchaseOrderRepository.save(order);
+    recordAudit(savedOrder.getId(), "APPROVED", user.id(), "Purchase order approved.");
+    return toResponse(savedOrder);
   }
 
   @Override
@@ -177,7 +190,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
     recordDecision(order, user, ApprovalDecision.REJECTED, request.reason().trim());
     order.setStatus(PurchaseOrderStatus.REJECTED);
     order.setUpdatedAt(now());
-    return toResponse(purchaseOrderRepository.save(order));
+    PurchaseOrder savedOrder = purchaseOrderRepository.save(order);
+    recordAudit(savedOrder.getId(), "REJECTED", user.id(), "Purchase order rejected.");
+    return toResponse(savedOrder);
   }
 
   @Override
@@ -195,7 +210,9 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
     order.setStatus(PurchaseOrderStatus.CANCELLED);
     order.setUpdatedAt(now());
-    return toResponse(purchaseOrderRepository.save(order));
+    PurchaseOrder savedOrder = purchaseOrderRepository.save(order);
+    recordAudit(savedOrder.getId(), "CANCELLED", user.id(), "Purchase order cancelled.");
+    return toResponse(savedOrder);
   }
 
   private Page<PurchaseOrderResponse> findOrdersForApprover(
@@ -367,6 +384,10 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
 
   private LocalDateTime now() {
     return LocalDateTime.now(BUSINESS_ZONE);
+  }
+
+  private void recordAudit(Long entityId, String action, Long userId, String details) {
+    auditApi.record(new AuditEventData("PURCHASE_ORDER", entityId, action, userId, details));
   }
 
   private String normalizeOptional(String value) {

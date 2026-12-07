@@ -7,6 +7,7 @@ import {
   ApprovalDecisionRequest,
   ApprovalLimitRequest,
   ApprovalLimitResponse,
+  ApprovedPurchaseOrderResponse,
   PurchaseOrderRequest,
   PurchaseOrderResponse,
   RejectionRequest,
@@ -28,6 +29,14 @@ export class PurchaseOrderService {
 
   findById(id: number): Observable<PurchaseOrderResponse> {
     return this.http.get<PurchaseOrderResponse>(`${this.purchaseOrdersUrl}/${id}`);
+  }
+
+  findApproved(page = 0, size = 100): Observable<PageResponse<ApprovedPurchaseOrderResponse>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<PageResponse<ApprovedPurchaseOrderResponse>>(
+      `${this.purchaseOrdersUrl}/approved`,
+      { params },
+    );
   }
 
   create(request: PurchaseOrderRequest): Observable<PurchaseOrderResponse> {

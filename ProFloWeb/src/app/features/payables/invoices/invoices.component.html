@@ -1,0 +1,356 @@
+<main class="pagina-facturas">
+  <header class="cabecera-facturas">
+    <div>
+      <p class="etiqueta-seccion">ProcureFlow · Payables</p>
+      <h1 class="titulo-facturas">Facturas y pagos</h1>
+      <p class="descripcion-facturas">
+        Concilia contra órdenes aprobadas y registra los pagos manuales.
+      </p>
+    </div>
+    <nav class="acciones-cabecera" aria-label="Navegación principal">
+      @if (role() === 'ADMIN') {
+        <a class="boton-secundario" routerLink="/audit-events">Auditoría</a>
+      }
+      <a class="boton-secundario" routerLink="/suppliers">Proveedores</a>
+      <button
+        class="boton-accion-primaria"
+        type="button"
+        [disabled]="approvedOrders().length === 0"
+        (click)="openCreateForm()"
+      >
+        Registrar factura
+      </button>
+      <button class="boton-secundario" type="button" (click)="onLogout()">
+        Cerrar sesión
+      </button>
+    </nav>
+  </header>
+
+  @if (actionMessage()) {
+    <div class="aviso-exito" role="status">{{ actionMessage() }}</div>
+  }
+  @if (referenceErrorMessage()) {
+    <div class="aviso-error" role="alert">{{ referenceErrorMessage() }}</div>
+  }
+
+  <section class="panel-facturas" aria-labelledby="titulo-listado-facturas">
+    <div class="cabecera-panel">
+      <div>
+        <h2 id="titulo-listado-facturas" class="titulo-panel">Registro de facturas</h2>
+        <p class="texto-panel">El total de cada factura es calculado por el servidor.</p>
+      </div>
+      <button class="boton-secundario" type="button" (click)="loadInvoices()">Actualizar</button>
+    </div>
+
+    @if (isLoading()) {
+      <p class="estado-carga" role="status">Cargando facturas...</p>
+    } @else if (errorMessage()) {
+      <div class="aviso-error" role="alert">{{ errorMessage() }}</div>
+    } @else if (invoices().length === 0) {
+      <div class="aviso-vacio">Todavía no hay facturas registradas.</div>
+    } @else {
+      <div class="tabla-contenedor">
+        <table class="tabla-facturas">
+          <thead>
+            <tr>
+              <th>Factura</th>
+              <th>Proveedor</th>
+              <th>Orden</th>
+              <th>Vencimiento</th>
+              <th>Total</th>
+              <th>Saldo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (invoice of invoices(); track invoice.id) {
+              <tr>
+                <td class="numero-factura">{{ invoice.invoiceNumber }}</td>
+                <td>{{ supplierName(invoice.supplierId) }}</td>
+                <td>#{{ invoice.purchaseOrderId }}</td>
+                <td>{{ invoice.dueDate | date: 'mediumDate' }}</td>
+                <td>{{ invoice.totalAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+                <td>{{ invoice.outstandingAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+                <td>
+                  <span
+                    class="estado-factura"
+                    [class.estado-registrada]="invoice.status === 'REGISTERED'"
+                    [class.estado-conciliada]="invoice.status === 'MATCHED'"
+                    [class.estado-diferencia]="invoice.status === 'MISMATCHED'"
+                    [class.estado-autorizada]="invoice.status === 'APPROVED_FOR_PAYMENT'"
+                    [class.estado-pagada]="invoice.status === 'PAID'"
+                  >
+                    {{ invoiceStatusLabel(invoice.status) }}
+                  </span>
+                </td>
+                <td>
+                  <div class="acciones-tabla">
+                    <button class="boton-secundario boton-compacto" type="button" (click)="openDetails(invoice)">
+                      Ver detalle
+                    </button>
+                    @if (isEditable(invoice)) {
+                      <button class="boton-secundario boton-compacto" type="button" (click)="openEditForm(invoice)">
+                        Corregir
+                      </button>
+                      <button
+                        class="boton-accion-primaria boton-compacto"
+                        type="button"
+                        [disabled]="isActing()"
+                        (click)="matchInvoice(invoice)"
+                      >
+                        Conciliar
+                      </button>
+                    }
+                    @if (invoice.status === 'MATCHED') {
+                      <button
+                        class="boton-accion-primaria boton-compacto"
+                        type="button"
+                        [disabled]="isActing()"
+                        (click)="approveInvoice(invoice)"
+                      >
+                        Autorizar pago
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPages() > 1) {
+        <nav class="paginacion-facturas" aria-label="Paginación de facturas">
+          <button class="boton-secundario" type="button" [disabled]="isFirst()" (click)="goToPage(currentPage() - 1)">
+            Anterior
+          </button>
+          <span class="indicador-pagina">Página {{ currentPage() + 1 }} de {{ totalPages() }}</span>
+          <button class="boton-secundario" type="button" [disabled]="isLast()" (click)="goToPage(currentPage() + 1)">
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</main>
+
+@if (isEditorOpen()) {
+  <div class="capa-modal" role="presentation">
+    <section class="modal-factura" role="dialog" aria-modal="true" aria-labelledby="titulo-editor-factura">
+      <header class="cabecera-modal">
+        <div>
+          <p class="etiqueta-seccion">Payables</p>
+          <h2 id="titulo-editor-factura" class="titulo-modal">
+            {{ editingInvoice() ? 'Corregir factura' : 'Registrar factura' }}
+          </h2>
+        </div>
+        <button class="boton-cerrar" type="button" (click)="closeEditor()">Cerrar</button>
+      </header>
+      @if (editorErrorMessage()) {
+        <div class="aviso-error" role="alert">{{ editorErrorMessage() }}</div>
+      }
+      <form class="formulario-factura" [formGroup]="invoiceForm" (ngSubmit)="saveInvoice()">
+        <div class="rejilla-campos">
+          <div class="campo-grupo">
+            <label class="etiqueta" for="numero-factura">Número de factura</label>
+            <input id="numero-factura" class="campo" type="text" maxlength="100" formControlName="invoiceNumber" />
+            @if (invoiceForm.controls.invoiceNumber.touched && invoiceForm.controls.invoiceNumber.invalid) {
+              <p class="mensaje-error">Ingresa el número de factura (máximo 100 caracteres).</p>
+            }
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="orden-factura">Orden aprobada</label>
+            <select id="orden-factura" class="campo" formControlName="purchaseOrderId" (change)="onPurchaseOrderChange()">
+              <option [ngValue]="0" disabled>Selecciona una orden</option>
+              @for (order of approvedOrders(); track order.id) {
+                <option [ngValue]="order.id">
+                  Orden #{{ order.id }} · {{ supplierName(order.supplierId) }} ·
+                  {{ order.totalAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}
+                </option>
+              }
+            </select>
+            @if (invoiceForm.controls.purchaseOrderId.touched && invoiceForm.controls.purchaseOrderId.invalid) {
+              <p class="mensaje-error">Selecciona una orden de compra aprobada.</p>
+            }
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="proveedor-factura">Proveedor asociado</label>
+            <input id="proveedor-factura" class="campo" [value]="selectedSupplierName()" readonly />
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="fecha-emision">Fecha de emisión</label>
+            <input id="fecha-emision" class="campo" type="date" formControlName="issueDate" />
+          </div>
+          <div class="campo-grupo">
+            <label class="etiqueta" for="fecha-vencimiento">Fecha de vencimiento</label>
+            <input id="fecha-vencimiento" class="campo" type="date" formControlName="dueDate" />
+          </div>
+        </div>
+
+        <div class="cabecera-lineas">
+          <div>
+            <h3 class="titulo-lineas">Partidas facturadas</h3>
+            <p class="texto-panel">La conciliación compara el total con la orden aprobada.</p>
+          </div>
+          <button class="boton-secundario" type="button" (click)="addLine()">Agregar partida</button>
+        </div>
+        <div class="lista-lineas" formArrayName="lines">
+          @for (line of lineControls(); track $index; let index = $index) {
+            <div class="partida-factura" [formGroupName]="index">
+              <div class="campo-grupo partida-descripcion">
+                <label class="etiqueta" [for]="'descripcion-linea-' + index">Descripción</label>
+                <input class="campo" [id]="'descripcion-linea-' + index" type="text" maxlength="255" formControlName="description" />
+                @if (line.controls.description.touched && line.controls.description.invalid) {
+                  <p class="mensaje-error">La descripción es requerida.</p>
+                }
+              </div>
+              <div class="campo-grupo">
+                <label class="etiqueta" [for]="'cantidad-linea-' + index">Cantidad</label>
+                <input class="campo" [id]="'cantidad-linea-' + index" type="number" min="1" step="1" formControlName="quantity" />
+              </div>
+              <div class="campo-grupo">
+                <label class="etiqueta" [for]="'precio-linea-' + index">Precio unitario</label>
+                <input class="campo" [id]="'precio-linea-' + index" type="number" min="0.01" step="0.01" formControlName="unitPrice" />
+              </div>
+              <button class="boton-peligro boton-quitar" type="button" [disabled]="lineControls().length <= 1" (click)="removeLine(index)">
+                Quitar
+              </button>
+            </div>
+          }
+        </div>
+        <div class="total-estimado">
+          <span>Total estimado (servidor calcula el importe definitivo)</span>
+          <strong>{{ estimatedTotal() | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</strong>
+        </div>
+        <footer class="acciones-formulario">
+          <button class="boton-secundario" type="button" (click)="closeEditor()">Cancelar</button>
+          <button class="boton-accion-primaria" type="submit" [disabled]="isSaving()">
+            {{ isSaving() ? 'Guardando...' : 'Guardar factura' }}
+          </button>
+        </footer>
+      </form>
+    </section>
+  </div>
+}
+
+@if (selectedInvoice(); as invoice) {
+  <div class="capa-modal" role="presentation">
+    <section class="modal-factura modal-detalle-factura" role="dialog" aria-modal="true" aria-labelledby="titulo-detalle-factura">
+      <header class="cabecera-modal">
+        <div>
+          <p class="etiqueta-seccion">{{ invoice.invoiceNumber }}</p>
+          <h2 id="titulo-detalle-factura" class="titulo-modal">Detalle de factura</h2>
+        </div>
+        <button class="boton-cerrar" type="button" (click)="closeDetails()">Cerrar</button>
+      </header>
+      @if (actionErrorMessage()) {
+        <div class="aviso-error" role="alert">{{ actionErrorMessage() }}</div>
+      }
+      <dl class="resumen-factura">
+        <div><dt>Proveedor</dt><dd>{{ supplierName(invoice.supplierId) }}</dd></div>
+        <div><dt>Orden aprobada</dt><dd>#{{ invoice.purchaseOrderId }}</dd></div>
+        <div><dt>Estado</dt><dd>{{ invoiceStatusLabel(invoice.status) }}</dd></div>
+        <div><dt>Emisión / vencimiento</dt><dd>{{ invoice.issueDate | date: 'mediumDate' }} / {{ invoice.dueDate | date: 'mediumDate' }}</dd></div>
+        <div><dt>Total</dt><dd>{{ invoice.totalAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</dd></div>
+        <div><dt>Pagado</dt><dd>{{ invoice.paidAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</dd></div>
+        <div><dt>Saldo pendiente</dt><dd>{{ invoice.outstandingAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</dd></div>
+      </dl>
+
+      <h3 class="titulo-lineas">Partidas</h3>
+      <div class="tabla-contenedor">
+        <table class="tabla-facturas tabla-detalle">
+          <thead><tr><th>Descripción</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr></thead>
+          <tbody>
+            @for (line of invoice.lines; track line.id) {
+              <tr>
+                <td>{{ line.description }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>{{ line.unitPrice | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+                <td>{{ line.lineTotal | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (invoice.matchResults.length > 0) {
+        <section class="historial-conciliacion">
+          <h3 class="titulo-lineas">Historial de conciliación</h3>
+          @for (result of invoice.matchResults; track result.id) {
+            <article class="registro-historial">
+              <strong>{{ result.status === 'MATCHED' ? 'Conciliada' : 'Diferencia detectada' }}</strong>
+              <span>{{ result.checkedAt | date: 'medium' }}</span>
+              <p>{{ result.details }}</p>
+              <p>Diferencia: {{ result.differenceAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</p>
+            </article>
+          }
+        </section>
+      }
+
+      <section class="historial-pagos">
+        <h3 class="titulo-lineas">Pagos</h3>
+        @if (invoice.payments.length === 0) {
+          <p class="texto-panel">No se han registrado pagos.</p>
+        } @else {
+          <div class="tabla-contenedor">
+            <table class="tabla-facturas">
+              <thead><tr><th>Fecha</th><th>Método</th><th>Referencia</th><th>Monto</th><th>Estado</th><th></th></tr></thead>
+              <tbody>
+                @for (payment of invoice.payments; track payment.id) {
+                  <tr>
+                    <td>{{ payment.paymentDate | date: 'mediumDate' }}</td>
+                    <td>{{ paymentMethodLabel(payment.method) }}</td>
+                    <td>{{ payment.reference }}</td>
+                    <td>{{ payment.amount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }}</td>
+                    <td>{{ payment.status === 'REGISTERED' ? 'Registrado' : 'Cancelado' }}</td>
+                    <td>
+                      @if (payment.status === 'REGISTERED') {
+                        <button class="boton-peligro boton-compacto" type="button" (click)="cancelPayment(payment.id, invoice.id)">
+                          Cancelar
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      @if (invoice.status === 'APPROVED_FOR_PAYMENT' && invoice.outstandingAmount > 0) {
+        <section class="panel-registro-pago">
+          <h3 class="titulo-lineas">Registrar pago manual</h3>
+          <form class="formulario-pago" [formGroup]="paymentForm" (ngSubmit)="registerPayment()">
+            <div class="campo-grupo">
+              <label class="etiqueta" for="monto-pago">Monto (máximo {{ invoice.outstandingAmount | currency: 'MXN' : 'symbol' : '1.2-2' : 'es-MX' }})</label>
+              <input id="monto-pago" class="campo" type="number" min="0.01" step="0.01" formControlName="amount" />
+            </div>
+            <div class="campo-grupo">
+              <label class="etiqueta" for="fecha-pago">Fecha de pago</label>
+              <input id="fecha-pago" class="campo" type="date" formControlName="paymentDate" />
+            </div>
+            <div class="campo-grupo">
+              <label class="etiqueta" for="metodo-pago">Método</label>
+              <select id="metodo-pago" class="campo" formControlName="method">
+                <option value="TRANSFER">Transferencia</option>
+                <option value="CHECK">Cheque</option>
+                <option value="CASH">Efectivo</option>
+              </select>
+            </div>
+            <div class="campo-grupo">
+              <label class="etiqueta" for="referencia-pago">Referencia</label>
+              <input id="referencia-pago" class="campo" type="text" maxlength="100" formControlName="reference" />
+            </div>
+            <button class="boton-accion-primaria" type="submit" [disabled]="isActing()">
+              Registrar pago
+            </button>
+          </form>
+        </section>
+      }
+      <footer class="acciones-formulario">
+        <button class="boton-secundario" type="button" (click)="closeDetails()">Cerrar detalle</button>
+      </footer>
+    </section>
+  </div>
+}

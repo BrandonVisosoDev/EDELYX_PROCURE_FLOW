@@ -1,0 +1,93 @@
+<main class="pagina-auditoria">
+  <header class="cabecera-auditoria">
+    <div>
+      <p class="etiqueta-seccion">ProcureFlow · Control</p>
+      <h1 class="titulo-auditoria">Auditoría</h1>
+      <p class="descripcion-auditoria">Historial de operaciones de compras, facturas y pagos.</p>
+    </div>
+    <nav class="acciones-cabecera" aria-label="Navegación principal">
+      <a class="boton-secundario" routerLink="/purchase-orders">Órdenes</a>
+      <a class="boton-secundario" routerLink="/invoices">Facturas y pagos</a>
+      <a class="boton-secundario" routerLink="/suppliers">Proveedores</a>
+      <button class="boton-secundario" type="button" (click)="onLogout()">Cerrar sesión</button>
+    </nav>
+  </header>
+
+  <section class="panel-auditoria" aria-labelledby="titulo-filtros">
+    <h2 id="titulo-filtros" class="titulo-panel">Filtrar eventos</h2>
+    <form class="formulario-filtros" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <div class="campo-grupo">
+        <label class="etiqueta" for="filtro-entidad">Tipo de entidad</label>
+        <select id="filtro-entidad" class="campo" formControlName="entityType">
+          <option value="">Todas</option>
+          <option value="PURCHASE_ORDER">Orden de compra</option>
+          <option value="SUPPLIER_INVOICE">Factura de proveedor</option>
+          <option value="PAYMENT">Pago</option>
+        </select>
+      </div>
+      <div class="campo-grupo">
+        <label class="etiqueta" for="filtro-id">ID de entidad</label>
+        <input id="filtro-id" class="campo" type="number" min="1" formControlName="entityId" />
+        @if (filterForm.controls.entityId.touched && filterForm.controls.entityId.invalid) {
+          <p class="mensaje-error">El ID debe ser un entero positivo.</p>
+        }
+      </div>
+      <button class="boton-accion-primaria" type="submit">Aplicar filtros</button>
+    </form>
+  </section>
+
+  <section class="panel-auditoria" aria-labelledby="titulo-eventos">
+    <div class="cabecera-panel">
+      <div>
+        <h2 id="titulo-eventos" class="titulo-panel">Eventos registrados</h2>
+        <p class="texto-panel">Los eventos se conservan como historial de solo lectura.</p>
+      </div>
+      <button class="boton-secundario" type="button" (click)="loadEvents()">Actualizar</button>
+    </div>
+    @if (isLoading()) {
+      <p class="estado-carga" role="status">Cargando auditoría...</p>
+    } @else if (errorMessage()) {
+      <div class="aviso-error" role="alert">{{ errorMessage() }}</div>
+    } @else if (events().length === 0) {
+      <div class="aviso-vacio">No hay eventos que coincidan con los filtros.</div>
+    } @else {
+      <div class="tabla-contenedor">
+        <table class="tabla-auditoria">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Entidad</th>
+              <th>ID</th>
+              <th>Acción</th>
+              <th>Usuario</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (event of events(); track event.id) {
+              <tr>
+                <td class="fecha-evento">{{ event.occurredAt | date: 'medium' }}</td>
+                <td>{{ event.entityType }}</td>
+                <td>#{{ event.entityId }}</td>
+                <td class="accion-evento">{{ event.action }}</td>
+                <td>#{{ event.userId }}</td>
+                <td>{{ event.details }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPages() > 1) {
+        <nav class="paginacion-auditoria" aria-label="Paginación de auditoría">
+          <button class="boton-secundario" type="button" [disabled]="isFirst()" (click)="goToPage(currentPage() - 1)">
+            Anterior
+          </button>
+          <span class="indicador-pagina">Página {{ currentPage() + 1 }} de {{ totalPages() }}</span>
+          <button class="boton-secundario" type="button" [disabled]="isLast()" (click)="goToPage(currentPage() + 1)">
+            Siguiente
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</main>

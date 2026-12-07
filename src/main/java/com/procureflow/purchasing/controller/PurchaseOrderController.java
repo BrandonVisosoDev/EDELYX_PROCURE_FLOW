@@ -21,6 +21,8 @@ import com.procureflow.purchasing.dto.ApprovalDecisionRequest;
 import com.procureflow.purchasing.dto.PurchaseOrderRequest;
 import com.procureflow.purchasing.dto.PurchaseOrderResponse;
 import com.procureflow.purchasing.dto.RejectionRequest;
+import com.procureflow.purchasing.api.PurchaseOrderApi;
+import com.procureflow.purchasing.api.PurchaseOrderSummary;
 import com.procureflow.purchasing.service.PurchaseOrderService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,9 +39,23 @@ import jakarta.validation.constraints.Min;
 public class PurchaseOrderController {
 
   private final PurchaseOrderService purchaseOrderService;
+  private final PurchaseOrderApi purchaseOrderApi;
 
-  public PurchaseOrderController(PurchaseOrderService purchaseOrderService) {
+  public PurchaseOrderController(
+      PurchaseOrderService purchaseOrderService,
+      PurchaseOrderApi purchaseOrderApi) {
     this.purchaseOrderService = purchaseOrderService;
+    this.purchaseOrderApi = purchaseOrderApi;
+  }
+
+  @Operation(summary = "Consultar órdenes aprobadas disponibles para facturar")
+  @PreAuthorize("hasAnyRole('TREASURY', 'ADMIN')")
+  @GetMapping("/approved")
+  public ResponseEntity<Page<PurchaseOrderSummary>> findApproved(
+      @RequestParam(defaultValue = "0") @Min(0) int page,
+      @RequestParam(defaultValue = "100") @Min(1) @Max(100) int size) {
+    return ResponseEntity.ok(purchaseOrderApi.findApprovedPurchaseOrders(
+        PageRequest.of(page, size)));
   }
 
   @Operation(summary = "Consultar órdenes visibles para el usuario")

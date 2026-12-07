@@ -17,6 +17,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 
+import com.procureflow.audit.api.AuditApi;
+import com.procureflow.audit.api.AuditEventData;
 import com.procureflow.enums.PurchaseOrderStatus;
 import com.procureflow.enums.Role;
 import com.procureflow.identity.api.AuthenticatedUser;
@@ -46,6 +48,8 @@ class PurchaseOrderServiceImplTest {
   private IdentityApi identityApi;
   @Mock
   private SupplierApi supplierApi;
+  @Mock
+  private AuditApi auditApi;
 
   private PurchaseOrderServiceImpl service;
 
@@ -56,7 +60,8 @@ class PurchaseOrderServiceImplTest {
         approvalStepRepository,
         approvalLimitRepository,
         identityApi,
-        supplierApi);
+        supplierApi,
+        auditApi);
   }
 
   @Test
@@ -83,6 +88,8 @@ class PurchaseOrderServiceImplTest {
     assertEquals(0, new BigDecimal("251.00").compareTo(response.lines().getFirst().lineTotal()));
     assertEquals(5L, response.requesterId());
     verify(purchaseOrderRepository).save(any(PurchaseOrder.class));
+    verify(auditApi).record(new AuditEventData(
+        "PURCHASE_ORDER", 41L, "CREATED", 5L, "Purchase order created as draft."));
   }
 
   @Test

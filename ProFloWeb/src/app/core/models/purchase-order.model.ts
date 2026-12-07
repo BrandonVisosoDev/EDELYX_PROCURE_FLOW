@@ -60,6 +60,13 @@ export interface ApprovalLimitRequest {
   maxAmount: number;
 }
 
+export interface ApprovedPurchaseOrderResponse {
+  id: number;
+  supplierId: number;
+  totalAmount: number;
+  status: 'APPROVED';
+}
+
 export interface ApprovalDecisionRequest {
   comment?: string;
 }

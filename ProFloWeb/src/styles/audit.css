@@ -1,0 +1,91 @@
+@layer components {
+  .pagina-auditoria {
+    @apply mx-auto max-w-7xl space-y-6 p-6;
+  }
+
+  .cabecera-auditoria,
+  .cabecera-panel {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  .titulo-auditoria {
+    @apply text-3xl font-bold tracking-tight;
+  }
+
+  .descripcion-auditoria,
+  .texto-panel {
+    @apply mt-1 text-sm text-base-content/70;
+  }
+
+  .panel-auditoria {
+    @apply rounded-2xl border border-base-300 bg-base-200/70 p-5 shadow-lg;
+  }
+
+  .cabecera-panel {
+    @apply mb-4;
+  }
+
+  .titulo-panel {
+    @apply text-xl font-semibold;
+  }
+
+  .formulario-filtros {
+    @apply grid grid-cols-[1fr_1fr_auto] items-end gap-4;
+  }
+
+  .campo-grupo {
+    @apply min-w-0;
+  }
+
+  .tabla-auditoria {
+    @apply table table-zebra;
+  }
+
+  .tabla-auditoria th {
+    @apply whitespace-nowrap text-xs uppercase tracking-wide text-base-content/60;
+  }
+
+  .fecha-evento,
+  .accion-evento {
+    @apply whitespace-nowrap font-medium;
+  }
+
+  .estado-carga,
+  .aviso-vacio {
+    @apply py-8 text-center text-base-content/70;
+  }
+
+  .aviso-error {
+    @apply alert alert-error mb-4;
+  }
+
+  .paginacion-auditoria {
+    @apply flex items-center justify-between gap-4 pt-4;
+  }
+
+  .indicador-pagina {
+    @apply text-sm text-base-content/70;
+  }
+}
+
+@media (max-width: 640px) {
+  .pagina-auditoria {
+    @apply p-4;
+  }
+
+  .cabecera-auditoria,
+  .cabecera-panel {
+    @apply items-start flex-col;
+  }
+
+  .acciones-cabecera,
+  .formulario-filtros {
+    @apply w-full flex-col items-stretch;
+  }
+
+  .acciones-cabecera > a,
+  .acciones-cabecera > button,
+  .formulario-filtros > button {
+    @apply w-full;
+  }
+}
